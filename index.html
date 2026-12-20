@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gifts in the Early Church</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; line-height: 1.5; }
+  h1 { font-size: 1.6rem; }
+  h2.section { font-size: 1.3rem; margin-top: 2.5rem; border-bottom: 2px solid #99c; padding-bottom: 0.3rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 0.8rem 0; }
+  .card h3 { font-size: 1.1rem; margin: 0 0 0.4rem; cursor: pointer; }
+  .hidden { display: none; }
+  .gift { display: inline-block; margin: 0.2rem; padding: 0.2rem 0.6rem; border-radius: 12px; background: #eef; cursor: pointer; border: 1px solid #99c; font-size: 0.9rem; user-select: none; }
+  .gift.on { background: #99c; color: #fff; }
+  .correct { color: #2a7; font-weight: bold; }
+  .wrong { color: #c33; font-weight: bold; }
+  .passage { margin: 0.6rem 0; padding-left: 0.8rem; border-left: 3px solid #cce; }
+  .passage cite { font-weight: bold; font-style: normal; }
+  textarea { width: 100%; min-height: 70px; box-sizing: border-box; padding: 0.4rem; font: inherit; border: 1px solid #bbb; border-radius: 6px; }
+  button { padding: 0.5rem 1rem; margin-top: 0.5rem; margin-right: 0.4rem; cursor: pointer; }
+  .score { font-size: 1.2rem; margin-top: 1rem; font-weight: bold; }
+  .small { font-size: 0.85rem; color: #555; }
+  .closing { background: #f5f5ff; border: 1px solid #99c; border-radius: 8px; padding: 1rem; margin-top: 1.5rem; }
+  @media print {
+    button, .gift, #score, .no-print { display: none !important; }
+    textarea { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Gifts in the Early Church</h1>
+<p id="intro">Part 1 explores where the gifts appear in the early churches. Part 2 invites reflection on loving God with and without the gifts.</p>
+
+<div id="part1">
+  <h2 class="section">Part 1: Where the Gifts Appear</h2>
+  <p class="small">Click a church to see its passages. Select the gifts you think each passage shows, then check your answers.</p>
+  <div id="churches"></div>
+  <p id="score" class="score"></p>
+</div>
+
+<div id="part2">
+  <h2 class="section">Part 2: Loving God, With and Without the Gifts</h2>
+  <p>The gifts are real, but they are not the goal. Paul calls love "a more excellent way" (1 Corinthians 12:31). Read each passage, then write your honest answer. Your reflections are saved in this browser only.</p>
+  <div id="reflections"></div>
+
+  <div class="closing">
+    <h3>Closing: One way to love God this week</h3>
+    <p><em>Name one way you will love God this week, whatever the gifts are doing.</em></p>
+    <textarea id="closing" placeholder="This week I will..."></textarea>
+    <button onclick="saveClosing()">Save</button>
+    <span id="closingSaved" class="small"></span>
+  </div>
+
+  <div class="no-print">
+    <button onclick="printReflections()">Print my reflections</button>
+  </div>
+</div>
+
+<script>
+// ---------- PAGE MODE ----------
+// Add ?part=2 to the URL to show only Part 2 (useful as a devotional page).
+if (new URLSearchParams(window.location.search).get("part") === "2") {
+  document.getElementById("part1").classList.add("hidden");
+  document.getElementById("intro").classList.add("hidden");
+}
+
+// ---------- PART 1 DATA ----------
+const gifts = ["Wisdom","Knowledge","Faith","Healing","Miracles","Prophecy","Discernment","Tongues","Interpretation","Service/Helps"];
+
+const churches = [
+  { name: "Jerusalem", passages: "Acts 2:1–4; Acts 6:8", answer: ["Tongues","Miracles"] },
+  { name: "Antioch", passages: "Acts 13:1–3", answer: ["Prophecy"] },
+  { name: "Corinth", passages: "1 Corinthians 12:8–10; 14:26–33", answer: ["Wisdom","Knowledge","Faith","Healing","Miracles","Prophecy","Discernment","Tongues","Interpretation"] },
+  { name: "Rome", passages: "Romans 12:6–8", answer: ["Prophecy","Service/Helps"] },
+  { name: "Ephesus", passages: "Acts 19:6; Ephesians 4:11", answer: ["Tongues","Prophecy"] },
+  { name: "Thessalonica", passages: "1 Thessalonians 5:19–20", answer: ["Prophecy"] },
+  { name: "Galatia", passages: "Galatians 3:5", answer: ["Miracles"] },
+  { name: "Caesarea", passages: "Acts 10:44–46; Acts 21:8–9", answer: ["Tongues","Prophecy"] }
+];
+
+// ---------- PART 2 DATA ----------
+const reflections = [
+  {
+    title: "Delight in God himself",
+    passage: "Psalm 42:1–2",
+    text: "\"As the deer pants for the water brooks, so pants my soul for you, O God.\"",
+    prompt: "When did you last long for God simply because he is God, not because of what he gave you?"
+  },
+  {
+    title: "Love that outlasts the gifts",
+    passage: "1 Corinthians 13:8, 13",
+    text: "Love \"never fails.\" Faith, hope, and love remain.",
+    prompt: "Which of your spiritual practices would continue even if the gifts you value most went quiet?"
+  },
+  {
+    title: "Gifts that build others up",
+    passage: "1 Corinthians 14:12",
+    text: "Seek to excel in gifts that build up the church.",
+    prompt: "How are you using whatever gift you have to serve someone this week?"
+  },
+  {
+    title: "Renewed first love",
+    passage: "Revelation 2:4",
+    text: "\"You have left your first love.\" The Ephesians had hard work and sound doctrine, but their love had grown cold.",
+    prompt: "Where might your own love for God have cooled while your activity stayed strong?"
+  }
+];
+
+// ---------- HELPERS ----------
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// ---------- PART 1 LOGIC ----------
+const appEl = document.getElementById("churches");
+let scoreTotal = 0, checkedSet = new Set();
+
+churches.forEach((c, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <h3 onclick="toggle('body${i}')">${c.name} ▸</h3>
+    <div id="body${i}" class="hidden">
+      <p class="passage"><cite>Passages:</cite> ${c.passages}</p>
+      <div id="gifts${i}"></div>
+      <button onclick="check(${i})">Check answers</button>
+      <div id="result${i}"></div>
+    </div>`;
+  appEl.appendChild(card);
+
+  const wrap = document.getElementById("gifts" + i);
+  gifts.forEach(g => {
+    const b = document.createElement("span");
+    b.className = "gift";
+    b.textContent = g;
+    b.onclick = () => b.classList.toggle("on");
+    wrap.appendChild(b);
+  });
+});
+
+function toggle(id) {
+  document.getElementById(id).classList.toggle("hidden");
+}
+
+function check(i) {
+  if (checkedSet.has(i)) return;
+  const c = churches[i];
+  const selected = [...document.querySelectorAll(`#gifts${i} .gift.on`)].map(b => b.textContent);
+  const correct = c.answer.filter(g => selected.includes(g));
+  const wrong = selected.filter(g => !c.answer.includes(g));
+  const missed = c.answer.filter(g => !selected.includes(g));
+  const pts = Math.max(0, correct.length - wrong.length);
+  const perfect = wrong.length === 0 && missed.length === 0;
+
+  checkedSet.add(i);
+  scoreTotal += pts;
+
+  document.getElementById("result" + i).innerHTML =
+    `<p class="${perfect ? 'correct' : 'wrong'}">
+      Correct: ${correct.length}/${c.answer.length}.
+      ${wrong.length ? "Incorrect: " + wrong.join(", ") + ". " : ""}
+      ${missed.length ? "Missed: " + missed.join(", ") : ""}
+      ${perfect ? "Well done." : ""}</p>`;
+
+  if (checkedSet.size === churches.length) {
+    document.getElementById("score").textContent =
+      `Final score: ${scoreTotal} points across ${churches.length} churches.`;
+  }
+}
+
+// ---------- PART 2 LOGIC ----------
+const refEl = document.getElementById("reflections");
+reflections.forEach((r, i) => {
+  const saved = localStorage.getItem("reflection-" + i) || "";
+  const div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = `
+    <h3>${r.title} <span class="small">(${r.passage})</span></h3>
+    <p class="passage">${r.text}</p>
+    <p><em>${r.prompt}</em></p>
+    <textarea id="ref${i}" placeholder="Write your reflection here...">${esc(saved)}</textarea>
+    <button onclick="saveRef(${i})">Save</button>
+    <span id="saved${i}" class="small"></span>`;
+  refEl.appendChild(div);
+});
+
+function saveRef(i) {
+  localStorage.setItem("reflection-" + i, document.getElementById("ref" + i).value);
+  document.getElementById("saved" + i).textContent = " Saved.";
+}
+
+// Closing prompt
+const closingEl = document.getElementById("closing");
+closingEl.value = localStorage.getItem("closing") || "";
+
+function saveClosing() {
+  localStorage.setItem("closing", closingEl.value);
+  document.getElementById("closingSaved").textContent = " Saved.";
+}
+
+// Print view: builds a clean page of saved reflections
+function printReflections() {
+  const items = reflections.map((r, i) => {
+    const val = localStorage.getItem("reflection-" + i) || "";
+    return `<h3>${esc(r.title)} (${esc(r.passage)})</h3>
+            <p><em>${esc(r.prompt)}</em></p>
+            <p>${val ? esc(val).replace(/\n/g, "<br>") : "<span style='color:#888'>No reflection written.</span>"}</p>`;
+  }).join("");
+
+  const closing = localStorage.getItem("closing") || "";
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>My Reflections</title>
+    <style>body{font-family:system-ui,sans-serif;max-width:700px;margin:2rem auto;line-height:1.5;color:#222}
+    h1{font-size:1.5rem}h3{margin-bottom:0.2rem}p{margin-top:0.2rem}
+    .closing{margin-top:2rem;border-top:2px solid #99c;padding-top:1rem}</style></head><body>
+    <h1>My Reflections: Loving God, With and Without the Gifts</h1>
+    ${items}
+    <div class="closing"><h3>One way I will love God this week</h3>
+    <p>${closing ? esc(closing).replace(/\n/g, "<br>") : "<span style='color:#888'>Not yet written.</span>"}</p></div>
+    <script>window.onload = () => window.print();<\/script>
+    </body></html>`;
+
+  const w = window.open("", "_blank");
+  if (w) { w.document.write(html); w.document.close(); }
+  else alert("Please allow pop-ups for this page to print your reflections.");
+}
+</script>
+</body>
+</html>
